@@ -177,3 +177,10 @@ input[aria-invalid="true"]{border-color:#B3261E}
 .pc .lp{box-shadow:0 4px 14px rgba(11,37,69,.12)}
 .lg2.m5{grid-template-columns:repeat(5,minmax(0,200px))}
 @media(max-width:1000px){.lg2.m5{grid-template-columns:repeat(auto-fit,minmax(150px,200px))}}
+
+/* ===== v8: motto & core values ===== */
+.mo{background:var(--navy);color:#fff;border-radius:20px;padding:36px 24px;text-align:center}.mo .eyebrow{color:#F2B705}.mo p{font:800 clamp(26px,4.4vw,44px) Sora,sans-serif;margin:10px 0 0;line-height:1.15}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:32px}
+.vi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;gap:14px;align-items:flex-start}
+.vi i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font:700 14px Sora,sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center}
+.vi h3{font-size:18px}.vi p{margin:4px 0 0;color:var(--muted);font-size:15px}
