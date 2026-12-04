@@ -1,8 +1,8 @@
 /* SJICHASSO – mipangilio rahisi. Jaza taarifa halisi hapa; acha '' kama bado hazijapatikana. */
 window.SJ = {
   org: {
-    full: 'Saint Joseph Institute College Health Association Science Students\u2019 Organization',
-    college: 'Saint Joseph Institute College'
+    full: 'Saint Joseph Ikelu College of Health and Allied Sciences Students' Organisations',
+    college: 'Saint Joseph Ikelu College'
   },
   contact: {
     email: '',
