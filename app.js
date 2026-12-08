@@ -36,7 +36,34 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 if('IntersectionObserver' in window&&!reduce){var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});document.querySelectorAll('.r').forEach(function(x){io.observe(x)})}else{document.querySelectorAll('.r').forEach(function(x){x.classList.add('in')})}
 document.querySelectorAll('[data-n]').forEach(function(el){var t=+el.dataset.n;if(reduce){el.textContent=t.toLocaleString()+'+';return}var s=0,id=setInterval(function(){s+=Math.ceil(t/40);if(s>=t){s=t;clearInterval(id)}el.textContent=s.toLocaleString()+'+'},30)});
 /* ---------- images (set in config.js) ---------- */
-document.querySelectorAll('[data-img]').forEach(function(b){var f=IM[b.dataset.img];if(!f)return;var i=new Image();i.alt=b.dataset.alt||'';i.decoding='async';if(b.dataset.img==='hero'){i.fetchPriority='high'}else{i.loading='lazy'}i.onerror=function(){i.remove()};i.src=f;b.appendChild(i)});
+var MD={},FK='AIzaSyA6JJ8SIdb3-ZXhv_hyY0oyuYCECLQRHVg',SVGP='<svg viewBox="0 0 100 130" aria-hidden="true"><circle cx="50" cy="48" r="20"/><path d="M12 130c0-30 18-46 38-46s38 16 38 46z"/></svg>';
+/* link -> direct image link (Dropbox, Cloudinary, others) */
+function cv(u){try{var x=new URL(String(u).trim());if(x.protocol!=='https:')return '';var h=x.hostname.replace(/^www\./,'');
+if(h==='dropbox.com'||/\.dropbox\.com$/.test(h)||h==='dl.dropboxusercontent.com'){x.searchParams.delete('dl');x.searchParams.set('raw','1');return x.href}
+if(h==='res.cloudinary.com'&&/\/image\/upload\/v\d+\//.test(x.pathname)){x.pathname=x.pathname.replace('/image/upload/','/image/upload/f_auto,q_auto,w_900/')}
+return x.href}catch(e){return ''}}
+/* YouTube link -> embed link */
+function yt(u){try{var x=new URL(String(u).trim()),h=x.hostname.replace(/^www\.|^m\./,''),id='',m;
+if(h==='youtu.be')id=x.pathname.slice(1);
+else if(h==='youtube.com'){if(x.pathname==='/watch')id=x.searchParams.get('v')||'';else{m=x.pathname.match(/^\/(embed|shorts|live)\/([\w-]{11})/);if(m)id=m[2]}}
+id=id.slice(0,11);return /^[\w-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id:''}catch(e){return ''}}
+function slotImg(b,f){var o=b.querySelector('img.mi');if(o)o.remove();if(!f)return;var i=new Image();i.className='mi';i.alt=b.dataset.alt||'';i.decoding='async';if(b.dataset.img==='hero'){i.fetchPriority='high'}else{i.loading='lazy'}i.onerror=function(){i.remove()};i.src=f;b.appendChild(i)}
+function setName(e,k){var n=MD[k+'_n'],c=e.closest('.pc'),nm=c&&c.querySelector('.nm');if(n&&nm)nm.textContent=n}
+function applyMedia(){
+document.querySelectorAll('[data-img]').forEach(function(b){var k=b.dataset.img,f=MD[k]?cv(MD[k]):IM[k];slotImg(b,f);setName(b,k)});
+document.querySelectorAll('img[data-k]').forEach(function(im){var k=im.dataset.k,f=MD[k]?cv(MD[k]):'';if(!im.dataset.o)im.dataset.o=im.getAttribute('src');if(f){im.onerror=function(){im.onerror=null;im.src=im.dataset.o};im.src=f}setName(im,k)});
+var rp=document.getElementById('reps');
+if(rp){rp.querySelectorAll('.pc.x').forEach(function(e){e.remove()});var L=[];try{L=JSON.parse(MD.reps||'[]')}catch(e){}
+if(Array.isArray(L))L.slice(0,40).forEach(function(r){if(!r||typeof r!=='object')return;var c=document.createElement('div');c.className='pc x';var lp=document.createElement('div');lp.className='lp';lp.innerHTML=SVGP;var f=r.u?cv(r.u):'';
+if(f){var i=new Image();i.alt=String(r.n||'');i.decoding='async';i.loading='lazy';i.onerror=function(){i.remove()};i.src=f;lp.appendChild(i)}
+var b=document.createElement('b');b.className='nm';b.textContent=String(r.n||'');var s=document.createElement('span');s.className='rl';s.innerHTML=tx('Mwakilishi wa Darasa','Class Representative');c.append(lp,b,s);rp.appendChild(c)})}
+var vs=document.getElementById('vid');
+if(vs){var y=MD.video?yt(MD.video):'',vf=vs.querySelector('.vf');vf.textContent='';
+if(y){var fr=document.createElement('iframe');fr.src=y;fr.title='Video';fr.loading='lazy';fr.allowFullscreen=true;fr.allow='encrypted-media; picture-in-picture; fullscreen';fr.referrerPolicy='strict-origin-when-cross-origin';vf.appendChild(fr);vs.style.display=''}else{vs.style.display='none'}}
+}
+applyMedia();
+/* picha na video zilizowekwa na msimamizi (Firestore: site/media) */
+if(document.querySelector('[data-img],img[data-k],#reps,#vid')){fetch('https://firestore.googleapis.com/v1/projects/sjichosso/databases/(default)/documents/site/media?key='+FK,{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.fields)return;for(var k in d.fields){var v=d.fields[k];if(v&&typeof v.stringValue==='string')MD[k]=v.stringValue}applyMedia()}).catch(function(){})}
 /* ---------- documents (set in config.js) ---------- */
 document.querySelectorAll('[data-doc]').forEach(function(c){var f=DC[c.dataset.doc];if(!f)return;c.classList.add('ok');var da=c.querySelector('.da');
 if(da){da.innerHTML='<a class="dbtn" href="'+esc(f)+'" target="_blank" rel="noopener">'+tx('Fungua','Open')+'</a><a class="dbtn g" href="'+esc(f)+'" download>'+tx('Pakua','Download')+'</a>'}
