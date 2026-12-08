@@ -185,9 +185,7 @@ input[aria-invalid="true"]{border-color:#B3261E}
 .vi i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font:700 14px Sora,sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center}
 .vi h3{font-size:18px}.vi p{margin:4px 0 0;color:var(--muted);font-size:15px}
 
-/* ===== SJICHASSO: no automatic placeholders ===== */
-.pc.empty-leader{display:none!important}
+/* ===== Admin-driven leader cards & images ===== */
+.pc[data-slot]:not(.on){display:none}
 .lp img.mi{display:block;width:100%;height:100%;object-fit:cover}
-.lp svg{opacity:.35}
-/* Hide contact area if empty */
 .ct2:empty{display:none}
