@@ -16,7 +16,7 @@ window.SJ={
     facebook:''
   },
   images:{         /* weka jina la faili ulilopakia, mfano 'hero.jpg' */
-    logo:'',       /* nembo: 'logo.png' */
+    logo:'logo.png', /* nembo */
     hero:'',
     vilabu:'', afya:'', sanaa:'', michezo:'',
     mkuu:'', dean:'',
