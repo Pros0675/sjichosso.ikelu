@@ -23,6 +23,13 @@ input,button{font:inherit;min-height:48px;border-radius:12px;border:1px solid va
 .t{display:flex;gap:8px;margin:16px 0}
 .t button{flex:1;cursor:pointer}
 .t .on{background:#fff;color:#0B2545;font-weight:600}
+.t{flex-wrap:wrap}.t button{font-size:14px;min-width:120px}
+h2{font-size:17px;margin:26px 0 4px;color:var(--gold)}
+.slot{display:grid;gap:10px}
+.pv{font-size:14px;min-height:20px}.ok{color:#9BE3B5}
+.th{width:56px;height:74px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
+.bad{border-color:#FFB4A9!important}
+.sv{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:grid;gap:8px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -36,15 +43,16 @@ input,button{font:inherit;min-height:48px;border-radius:12px;border:1px solid va
 </form>
 <div id="ap" class="hide">
 <div class="row"><span id="who" class="mut"></span><button id="out" class="g">Toka</button></div>
-<div class="t"><button id="t1" class="on">Maombi ya vyuo</button><button id="t2">Wanaojiunga na habari</button></div>
-<div class="row"><span id="cnt" class="mut"></span><button id="csv" class="g">Pakua CSV</button></div>
-<div id="ls"></div>
+<div class="t"><button id="t1" class="on">Maombi ya vyuo</button><button id="t2">Wanaojiunga na habari</button><button id="t3">Picha na video</button></div>
+<div id="lw"><div class="row"><span id="cnt" class="mut"></span><button id="csv" class="g">Pakua CSV</button></div>
+<div id="ls"></div></div>
+<div id="mp" class="hide"></div>
 </div>
 </div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,collection,getDocs,query,orderBy,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getFirestore,collection,getDocs,query,orderBy,deleteDoc,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyA6JJ8SIdb3-ZXhv_hyY0oyuYCECLQRHVg",authDomain:"sjichosso.firebaseapp.com",projectId:"sjichosso",storageBucket:"sjichosso.firebasestorage.app",messagingSenderId:"849406364609",appId:"1:849406364609:web:16fb63a57207fbe0e8fd40"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 let col="registrations",rows=[];
@@ -70,9 +78,71 @@ d.onclick=async()=>{if(confirm("Futa rekodi hii?")){await deleteDoc(doc(db,col,r
 c.append(a,d);l.append(c);
 });
 }
-function tab(c,on,off){col=c;$(on).className="on";$(off).className="";load()}
-$("t1").onclick=()=>tab("registrations","t1","t2");
-$("t2").onclick=()=>tab("subscribers","t2","t1");
+function tab(n){["t1","t2","t3"].forEach(i=>$(i).className=i==="t"+n?"on":"");
+$("lw").classList.toggle("hide",n===3);$("mp").classList.toggle("hide",n!==3);
+if(n===1){col="registrations";load()}if(n===2){col="subscribers";load()}if(n===3)loadMedia()}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
+
+/* ---------- Picha na video (Firestore: site/media) ---------- */
+function cv(u){try{const x=new URL(String(u).trim());if(x.protocol!=="https:")return "";const h=x.hostname.replace(/^www\./,"");
+if(h==="dropbox.com"||/\.dropbox\.com$/.test(h)||h==="dl.dropboxusercontent.com"){x.searchParams.delete("dl");x.searchParams.set("raw","1");return x.href}
+if(h==="res.cloudinary.com"&&/\/image\/upload\/v\d+\//.test(x.pathname)){x.pathname=x.pathname.replace("/image/upload/","/image/upload/f_auto,q_auto,w_900/")}
+return x.href}catch(e){return ""}}
+function yt(u){try{const x=new URL(String(u).trim()),h=x.hostname.replace(/^www\.|^m\./,"");let id="",m;
+if(h==="youtu.be")id=x.pathname.slice(1);
+else if(h==="youtube.com"){if(x.pathname==="/watch")id=x.searchParams.get("v")||"";else{m=x.pathname.match(/^\/(embed|shorts|live)\/([\w-]{11})/);if(m)id=m[2]}}
+id=id.slice(0,11);return /^[\w-]{11}$/.test(id)?"https://www.youtube-nocookie.com/embed/"+id:""}catch(e){return ""}}
+const el=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);k.forEach(x=>e.append(x));return e};
+/* i = picha tu, p = picha + jina, v = video ya YouTube */
+const G=[
+["Ukurasa wa mwanzo",[["hero","Picha kubwa ya juu (hero)","i"],["vilabu","Shughuli: Vilabu vya Kitaaluma","i"],["afya","Shughuli: Afya na Jinsia","i"],["sanaa","Shughuli: Sanaa na Utamaduni","i"],["michezo","Shughuli: Michezo","i"],["video","Video ya YouTube (si lazima)","v"]]],
+["Walezi wa Chuo",[["mkuu","Mkuu wa Chuo","p"],["dean","Dean of Students","p"]]],
+["Viongozi wakuu",[["rais","Rais","p"],["makamu","Makamu wa Rais","p"],["wm","Waziri Mkuu","p"]]],
+["Baraza la Mawaziri",[["wulinzi","Waziri wa Ulinzi na Usalama","p"],["welimu","Waziri wa Elimu","p"],["wsheria","Waziri wa Sheria na Nidhamu","p"],["wmichezo","Waziri wa Michezo, Utamaduni na Mawasiliano","p"],["wafya","Waziri wa Afya, Mazingira na Miundombinu","p"]]],
+["Wawakilishi wa Madarasa",[["mwakilishi","Mwakilishi wa kwanza","p"]]]
+];
+let MDA={};
+function prev(inp,pv,kind){pv.textContent="";pv.className="pv mut";const v=inp.value.trim();if(!v)return;
+if(kind==="v"){const y=yt(v);pv.textContent=y?"✓ Link ya YouTube ni sahihi":"✗ Si link sahihi ya YouTube";pv.className="pv "+(y?"ok":"err");return}
+const u=cv(v);if(!u){pv.textContent="✗ Link si sahihi (lazima ianze na https://)";pv.className="pv err";return}
+const i=new Image();i.className="th";i.onload=()=>{pv.textContent="";pv.append(i," ✓ Inaonekana");pv.className="pv ok"};i.onerror=()=>{pv.textContent="✗ Picha haifunguki. Hakikisha link ni ya umma.";pv.className="pv err"};i.src=u}
+function mkSlot(k,label,kind){
+const c=el("div",{className:"card slot"});c.append(el("b",{textContent:label}));
+const inp=el("input",{type:"url",placeholder:kind==="v"?"Bandika link ya YouTube":"Bandika link ya picha (Cloudinary au Dropbox)",value:MDA[k]||""});inp.dataset.f=k;inp.autocapitalize="off";
+const pv=el("div",{className:"pv mut"});inp.onchange=()=>prev(inp,pv,kind);inp.oninput=()=>inp.classList.remove("bad");c.append(inp);
+if(kind==="p"){const n=el("input",{type:"text",placeholder:"Jina la kiongozi (si lazima)",maxLength:80,value:MDA[k+"_n"]||""});n.dataset.f=k+"_n";c.append(n)}
+c.append(pv);prev(inp,pv,kind);return c}
+function mkRep(r){
+const c=el("div",{className:"card slot"});
+const n=el("input",{type:"text",placeholder:"Jina la mwakilishi",maxLength:80,value:r.n||""});n.dataset.rn="1";
+const u=el("input",{type:"url",placeholder:"Bandika link ya picha",value:r.u||""});u.dataset.ru="1";u.autocapitalize="off";
+const pv=el("div",{className:"pv mut"});u.onchange=()=>prev(u,pv,"i");u.oninput=()=>u.classList.remove("bad");
+const d=el("button",{type:"button",className:"g",textContent:"Ondoa"});d.onclick=()=>c.remove();
+c.append(n,u,pv,d);prev(u,pv,"i");return c}
+async function loadMedia(){
+const p=$("mp");p.textContent="Inapakia...";
+try{const s=await getDoc(doc(db,"site","media"));MDA=s.exists()?s.data():{}}catch(x){p.textContent="Huwezi kusoma data hii. Hakikisha rules mpya za Firestore zimewekwa (site/media).";return}
+let L=[];try{L=JSON.parse(MDA.reps||"[]")}catch(e){}if(!Array.isArray(L))L=[];
+p.textContent="";
+p.append(el("p",{className:"mut",textContent:"Bandika link ya picha kwenye kila nafasi, kisha bonyeza Hifadhi chini. Picha: Cloudinary au Dropbox. Video: YouTube. Nafasi uliyoiacha tupu inatumia picha ya zamani au mchoro wa kawaida."}));
+G.forEach(([t,items])=>{p.append(el("h2",{textContent:t}));items.forEach(([k,l,kind])=>p.append(mkSlot(k,l,kind)))});
+p.append(el("h2",{textContent:"Wawakilishi wengine wa madarasa"}));
+const rl=el("div",{id:"rl"});L.forEach(r=>{if(r&&typeof r==="object")rl.append(mkRep(r))});p.append(rl);
+const add=el("button",{type:"button",className:"g",textContent:"+ Ongeza mwakilishi"});add.style.marginTop="12px";add.onclick=()=>rl.append(mkRep({}));p.append(add);
+const bar=el("div",{className:"sv"});const ms=el("div",{id:"ms",className:"mut"});const sv=el("button",{className:"b",type:"button",textContent:"Hifadhi"});sv.onclick=saveMedia;bar.append(ms,sv);p.append(bar)}
+async function saveMedia(){
+const ms=$("ms");ms.className="mut";ms.textContent="Inahifadhi...";
+const out={};let bad=0;
+$("mp").querySelectorAll("[data-f]").forEach(e=>{const k=e.dataset.f,v=e.value.trim();e.classList.remove("bad");if(!v)return;
+if(k.endsWith("_n")){out[k]=v.slice(0,80);return}
+if(!(k==="video"?yt(v):cv(v))){bad++;e.classList.add("bad");return}
+out[k]=v.slice(0,700)});
+const L=[];$("rl").querySelectorAll(".card").forEach(c=>{const nv=c.querySelector("[data-rn]").value.trim(),u=c.querySelector("[data-ru]"),uv=u.value.trim();u.classList.remove("bad");if(!nv&&!uv)return;
+if(uv&&!cv(uv)){bad++;u.classList.add("bad");return}L.push({n:nv.slice(0,80),u:uv.slice(0,700)})});
+if(bad){ms.className="err";ms.textContent="Link "+bad+" si sahihi (zimewekwa mstari mwekundu). Hakuna kilichohifadhiwa.";return}
+if(L.length)out.reps=JSON.stringify(L);
+try{await setDoc(doc(db,"site","media"),out);MDA=out;ms.className="ok";ms.textContent="Imehifadhiwa ✓ Tovuti itaonyesha mabadiliko ndani ya dakika chache."}
+catch(x){ms.className="err";ms.textContent="Imeshindikana kuhifadhi. Hakikisha rules mpya zimewekwa na umeingia kama msimamizi."}}
 $("csv").onclick=()=>{
 const k=col==="registrations"?["name","college","group","email","phone"]:["email"];
 const q=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
