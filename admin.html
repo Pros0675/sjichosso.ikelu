@@ -91,19 +91,32 @@ const msg=(t,er)=>{$("ms").textContent=t||"";$("ms").className="mut"+(er?" err":
 function comp(file,w,h,png){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onerror=()=>{URL.revokeObjectURL(u);no()};i.onload=()=>{URL.revokeObjectURL(u);const c=document.createElement("canvas"),x=c.getContext("2d");
 if(png){const r=Math.min(1,w/i.width,h/i.height);c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/png"))}
 else{c.width=w;c.height=h;const s=Math.max(w/i.width,h/i.height),dw=i.width*s,dh=i.height*s;x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(i,(w-dw)/2,(h-dh)*.3,dw,dh);ok(c.toDataURL("image/jpeg",.72))}};i.src=u})}
-function card(k,t,w,h,png,ld){const c=mk("div","card"),r=mk("div","row"),pv=mk("img","pv"+(M[k]?"":" hide"));if(M[k])pv.src=M[k];
+const LK={};let VID=null;
+const okH=x=>x==="dropbox.com"||x.endsWith(".dropbox.com")||x==="dl.dropboxusercontent.com"||x==="res.cloudinary.com";
+function cvA(u,w){try{const x=new URL(String(u).trim());if(x.protocol!=="https:")return"";const g=x.hostname.replace(/^www\./,"");if(!okH(g))return"";if(g!=="res.cloudinary.com"){x.searchParams.delete("dl");x.searchParams.set("raw","1")}else if(/\/image\/upload\/v\d+\//.test(x.pathname))x.pathname=x.pathname.replace("/image/upload/","/image/upload/f_auto,q_auto,w_"+(w||300)+"/");return x.href}catch(e){return""}}
+function ytA(u){try{const x=new URL(String(u).trim()),g=x.hostname.replace(/^www\.|^m\./,"");let id="",m;if(g==="youtu.be")id=x.pathname.slice(1);else if(g==="youtube.com"){if(x.pathname==="/watch")id=x.searchParams.get("v")||"";else{m=x.pathname.match(/^\/(embed|shorts|live)\/([\w-]{11})/);if(m)id=m[2]}}return/^[\w-]{11}$/.test(id.slice(0,11))}catch(e){return false}}
+function vidOk(u){if(ytA(u))return true;const c=cvA(u);if(!c)return false;const p=new URL(c).pathname;return/\.(mp4|webm|mov|m4v)$/i.test(p)||/\/video\/upload\//.test(p)}
+function card(k,t,w,h,png,ld){const c=mk("div","card"),r=mk("div","row"),pv=mk("img","pv");
+const setPv=s=>{if(s){pv.src=s;pv.style.display=""}else{pv.removeAttribute("src");pv.style.display="none"}};pv.onerror=()=>{pv.style.display="none"};
+let lk="";if(M[k]&&!String(M[k]).startsWith("data:")){lk=M[k];delete M[k]}
+setPv(M[k]||(lk?cvA(lk,300):""));
 const f=mk("input");f.type="file";f.accept="image/*";
-f.onchange=async()=>{const fl=f.files[0];if(!fl)return;try{const d=await comp(fl,w,h,png),old=M[k];M[k]=d;if(size()>LIM){if(old)M[k]=old;else delete M[k];msg("Nafasi imejaa. Futa picha nyingine kwanza.",1);return}pv.src=d;pv.classList.remove("hide");meter();msg("Picha imechaguliwa. Bonyeza Hifadhi.")}catch(x){msg("Imeshindwa kusoma picha hii.",1)}};
-const rm=mk("button","g","Futa picha");rm.onclick=()=>{delete M[k];pv.classList.add("hide");pv.removeAttribute("src");f.value="";meter();msg("Picha imeondolewa. Bonyeza Hifadhi.")};
-r.append(mk("b","",t),pv);c.append(r,f,rm);
+const ln=mk("input");ln.type="url";ln.placeholder="AU weka link ya picha (Dropbox / Cloudinary)";ln.maxLength=500;ln.value=lk;LK[k]=ln;
+f.onchange=async()=>{const fl=f.files[0];if(!fl)return;try{const d=await comp(fl,w,h,png),old=M[k];M[k]=d;if(size()>LIM){if(old)M[k]=old;else delete M[k];msg("Nafasi imejaa. Tumia link badala ya kupakia faili.",1);return}ln.value="";setPv(d);meter();msg("Picha imechaguliwa. Bonyeza Hifadhi.")}catch(x){msg("Imeshindwa kusoma picha hii.",1)}};
+ln.onchange=()=>{const v=ln.value.trim();if(!v){setPv(M[k]||"");return}const u=cvA(v,300);if(!u){msg("Link si sahihi. Tumia link ya https ya Dropbox au Cloudinary tu.",1);return}setPv(u);msg("Link imekubaliwa. Bonyeza Hifadhi.")};
+const rm=mk("button","g","Futa picha");rm.onclick=()=>{delete M[k];ln.value="";f.value="";setPv("");meter();msg("Picha imeondolewa. Bonyeza Hifadhi.")};
+r.append(mk("b","",t),pv);c.append(r,f,ln,rm);
 if(ld)[["n","Jina kamili",80],["p","Namba ya simu",25],["e","Barua pepe",120]].forEach(([s,ph,ml])=>{const i=mk("input");i.placeholder=ph;i.maxLength=ml;i.value=M[k+"_"+s]||"";if(s==="e")i.type="email";F[k+"_"+s]=i;c.append(i)});
 return c}
 function drawMd(){const b=$("md");b.textContent="";F={};const top=mk("div","row"),mt=mk("span","mut");mt.id="mt";const sv=mk("button","b","Hifadhi mabadiliko");sv.style.width="auto";sv.onclick=saveMd;top.append(mt,sv);
 const ms=mk("div","mut");ms.id="ms";b.append(top,ms,mk("h2","","Picha za tovuti"));
-IMGS.forEach(([k,t,w,h,p])=>b.append(card(k,t,w,h,p,false)));b.append(mk("h2","","Viongozi (picha, jina, simu, barua pepe)"));
+IMGS.forEach(([k,t,w,h,p])=>b.append(card(k,t,w,h,p,false)));const vc=mk("div","card");VID=mk("input");VID.type="url";VID.maxLength=500;VID.placeholder="Link ya video (YouTube, Cloudinary au Dropbox)";VID.value=M.video||"";vc.append(mk("b","","Video (ukurasa wa mwanzo)"),VID,mk("div","mut","YouTube ndiyo bora zaidi. Dropbox ina kikomo cha data kwa video. Acha tupu kuficha sehemu ya video."));b.append(vc);
+b.append(mk("h2","","Viongozi (picha, jina, simu, barua pepe)"));
 LDR.forEach(([k,t])=>b.append(card(k,t,360,480,false,true)));meter()}
 async function loadMd(){$("md").textContent="Inapakia...";try{const s=await getDoc(doc(db,"site","media"));M=s.exists()?s.data():{};drawMd()}catch(x){$("md").textContent="Huna ruhusa ya kusoma data hii. Weka sheria za Firestore (firestore.rules)."}}
-async function saveMd(){const o={};[...IMGS,...LDR].forEach(([k])=>{if(M[k])o[k]=M[k]});
+async function saveMd(){const o={};
+for(const [k] of [...IMGS,...LDR]){const v=LK[k]?LK[k].value.trim():"";if(v){if(!cvA(v)){msg("Link si sahihi kwenye: "+k+". Tumia Dropbox au Cloudinary tu.",1);return}o[k]=v}else if(M[k])o[k]=M[k]}
+const vv=VID?VID.value.trim():"";if(vv){if(!vidOk(vv)){msg("Link ya video si sahihi. Tumia YouTube, Cloudinary au Dropbox (mp4).",1);return}o.video=vv}
 for(const k in F){const v=F[k].value.trim();if(!v)continue;
 if(k.endsWith("_e")&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){msg("Barua pepe si sahihi: "+v,1);return}
 if(k.endsWith("_p")&&!/^[\d+\s()-]{6,25}$/.test(v)){msg("Namba ya simu si sahihi: "+v,1);return}o[k]=v}
