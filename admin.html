@@ -140,7 +140,7 @@ const jp=s=>{try{const a=JSON.parse(s||"[]");return Array.isArray(a)?a:[]}catch(
 const hs=u=>{try{return new URL(String(u).trim()).protocol==="https:"}catch(e){return false}};
 const CR=i=>doc(db,"content",i);
 function pvw(inp,pv,kind){pv.textContent="";pv.className="pw mut";const v=inp.value.trim();if(!v)return;
-if(kind==="g")kind=ytA(v)?"v":"i";
+if(kind==="g"){if(ytA(v))kind="v";else if(vidOk(v)){pv.textContent="✓ Video (faili ya mp4) ni sahihi. Inaonekana kwenye tovuti, si hapa.";pv.className="pw ok";return}else kind="i"}
 if(kind==="v"){const y=ytA(v);pv.textContent=y?"✓ Link ya YouTube ni sahihi":"✗ Si link sahihi ya YouTube";pv.className="pw "+(y?"ok":"err");return}
 const u=cvA(v,300);if(!u){pv.textContent="✗ Tumia link ya https ya Dropbox au Cloudinary tu";pv.className="pw err";return}
 const i=new Image();i.className="th";i.onload=()=>{pv.textContent="";pv.append(i," ✓ Inaonekana");pv.className="pw ok"};i.onerror=()=>{pv.textContent="✗ Picha haifunguki. Hakikisha link ni ya umma.";pv.className="pw err"};i.src=u}
@@ -190,7 +190,7 @@ async function loadGallery(){
 const p=$("gp");p.textContent="Inapakia...";let cur={};
 try{const s=await getDoc(CR("gallery"));cur=s.exists()?s.data():{}}catch(x){p.textContent="Huwezi kusoma data. Hakikisha rules mpya zimewekwa (content).";return}
 p.textContent="";
-p.append(el("p",{className:"mut",textContent:"Ongeza picha (Dropbox au Cloudinary) au video (YouTube) za mandhari ya chuo. Kiwango cha juu: 30. Ya kwanza inaonekana kwanza."}));
+p.append(el("p",{className:"mut",textContent:"Ongeza picha (Dropbox au Cloudinary) au video (YouTube, au mp4 ya Dropbox/Cloudinary) za mandhari ya chuo. Kiwango cha juu: 30. Ya kwanza inaonekana kwanza."}));
 const rl=el("div");jp(cur.items).forEach(r=>rl.append(mkRow(r,"Maelezo mafupi (si lazima)","g","c")));p.append(rl);
 const add=el("button",{type:"button",className:"g",textContent:"+ Ongeza picha au video"});add.style.marginTop="12px";add.onclick=()=>{if(rl.children.length<30)rl.append(mkRow({},"Maelezo mafupi (si lazima)","g","c"))};p.append(add);
 const bar=el("div",{className:"sv"}),ms=el("div",{className:"mut"}),sv=el("button",{className:"b",type:"button",textContent:"Hifadhi"});
