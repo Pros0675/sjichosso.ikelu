@@ -73,8 +73,8 @@ if(h==='dropbox.com'||/\.dropbox\.com$/.test(h)){x.searchParams.set('dl','0');o=
 else if(h==='drive.google.com'){var m=x.pathname.match(/\/file\/d\/([\w-]+)/),id=m?m[1]:x.searchParams.get('id');if(id){o='https://drive.google.com/file/d/'+id+'/view';d='https://drive.google.com/uc?export=download&id='+id}}
 return {o:o,d:d}}catch(e){return null}}
 function docBtns(x){return '<a class="dbtn" href="'+esc(x.o)+'" target="_blank" rel="noopener">'+tx('Fungua','Open')+'</a><a class="dbtn g" href="'+esc(x.d)+'" target="_blank" rel="noopener">'+tx('Pakua','Download')+'</a>'}
-function openLB(y,src,c){var o=document.createElement('div');o.className='lb2';o.setAttribute('role','dialog');var x=document.createElement('button');x.className='x';x.type='button';x.textContent='\u00D7';x.setAttribute('aria-label','Funga');var m;
-if(y){m=document.createElement('div');m.className='vf';var f=document.createElement('iframe');f.src=y+'?autoplay=1';f.allowFullscreen=true;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';m.appendChild(f)}else{m=new Image();m.src=src;m.alt=c||''}
+function openLB(y,src,c,fv){var o=document.createElement('div');o.className='lb2';o.setAttribute('role','dialog');var x=document.createElement('button');x.className='x';x.type='button';x.textContent='\u00D7';x.setAttribute('aria-label','Funga');var m;
+if(fv){m=document.createElement('video');m.src=fv;m.controls=true;m.autoplay=true;m.playsInline=true}else if(y){m=document.createElement('div');m.className='vf';var f=document.createElement('iframe');f.src=y+'?autoplay=1';f.allowFullscreen=true;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';m.appendChild(f)}else{m=new Image();m.src=src;m.alt=c||''}
 o.append(x,m);if(c){var p=document.createElement('p');p.textContent=c;o.append(p)}
 function k(e){if(e.key==='Escape')cl()}function cl(){o.remove();document.removeEventListener('keydown',k)}
 x.onclick=cl;o.onclick=function(e){if(e.target===o)cl()};document.addEventListener('keydown',k);document.body.appendChild(o)}
@@ -88,11 +88,12 @@ c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H
 document.querySelectorAll('[data-gal]').forEach(function(g){var max=+g.dataset.gal||999,sec=g.closest('section'),home=sec&&sec.id==='galh';g.textContent='';
 var its=CT.gal.filter(function(it){return it&&it.u}).slice(0,max);if(home)sec.style.display=its.length?'':'none';
 if(!its.length){if(!home)g.innerHTML='<div class="empty">'+tx('Mandhari ya chuo yatawekwa hapa.','Campus photos and videos will appear here.')+'</div>';return}
-its.forEach(function(it){var y=yt(it.u),src=y?'https://i.ytimg.com/vi/'+y.split('/').pop()+'/hqdefault.jpg':cv(it.u,480);if(!src)return;
-var b=document.createElement('button');b.type='button';b.className='gi';b.setAttribute('aria-label',it.c||'Mandhari');var im=new Image();im.alt=it.c||'';im.loading='lazy';im.decoding='async';im.src=src;b.appendChild(im);
-if(y){var p=document.createElement('span');p.className='pl2';p.textContent='\u25B6';b.appendChild(p)}
+its.forEach(function(it){var y=yt(it.u),fv='';if(!y){var cu=cv(it.u,480);try{var pn=new URL(cu).pathname;if(/\.(mp4|webm|mov|m4v)$/i.test(pn)||/\/video\/upload\//.test(pn))fv=cu}catch(e){}}
+var src=y?'https://i.ytimg.com/vi/'+y.split('/').pop()+'/hqdefault.jpg':fv||cv(it.u,480);if(!src)return;
+var b=document.createElement('button');b.type='button';b.className='gi';b.setAttribute('aria-label',it.c||'Mandhari');var im;if(fv){im=document.createElement('video');im.preload='metadata';im.muted=true;im.playsInline=true;im.src=fv+'#t=0.1'}else{im=new Image();im.alt=it.c||'';im.loading='lazy';im.decoding='async';im.src=src}b.appendChild(im);
+if(y||fv){var p=document.createElement('span');p.className='pl2';p.textContent='\u25B6';b.appendChild(p)}
 if(it.c){var c=document.createElement('span');c.className='cp';c.textContent=it.c;b.appendChild(c)}
-b.onclick=function(){openLB(y,y?src:cv(it.u,1400),it.c)};g.appendChild(b)})})}
+b.onclick=function(){openLB(y,y?src:fv?'':cv(it.u,1400),it.c,fv)};g.appendChild(b)})})}
 applyContent();
 document.querySelectorAll('[data-org-full]').forEach(function(e){e.textContent=ORG_FULL});
 /* ---------- translation ---------- */
